@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📜 My Donation History</h2>
+
+  {% if reports %}
+    <ul class="list-group">
+      {% for report in reports %}
+        <li class="list-group-item">
+          <strong>{{ report.patient_name }}</strong> ({{ report.blood_group }})
+          <br>
+          <small>Location: {{ report.location }}</small>
+          <br>
+          <span class="badge {% if report.status == 'Resolved' %}bg-success{% elif report.status == 'In Progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+            {{ report.status }}
+          </span>
+          <br>
+          <small>Reported at: {{ report.created_at|date:"d M Y H:i" }}</small>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">You have not accepted any requests yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

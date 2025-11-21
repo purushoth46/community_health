@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>⚡ Update Availability</h2>
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-check">
+      <input type="checkbox" class="form-check-input" name="availability" value="true"
+             {% if donor.availability %}checked{% endif %}>
+      <label class="form-check-label">Available for Donation</label>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Update</button>
+  </form>
+</div>
+{% endblock %}

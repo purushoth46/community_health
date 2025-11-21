@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>🩸 Matching Emergency Requests</h2>
+
+  {% if requests %}
+    {% for report in requests %}
+      <div class="list-group-item my-2 p-3 border rounded shadow-sm">
+        <h5>{{ report.patient_name }} needs <span class="text-danger">{{ report.blood_group }}</span></h5>
+        <p>{{ report.description }}</p>
+        <p><strong>Location:</strong> {{ report.location }}</p>
+        <p><small>Reported at: {{ report.created_at|date:"d M Y H:i" }}</small></p>
+        <span class="badge bg-warning">{{ report.status }}</span>
+
+        {% if report.status == "Pending" %}
+          <form method="post" action="{% url 'accept_request' report.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-success mt-2">✅ Accept</button>
+          </form>
+        {% elif report.status == "In Progress" %}
+          <form method="post" action="{% url 'resolve_request' report.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-primary mt-2">✔ Mark Resolved</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted">No matching requests found in your area.</p>
+  {% endif %}
+</div>
+{% endblock %}

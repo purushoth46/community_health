@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Title -->
+  <h2 class="text-center mb-4 text-primary">🏥 Hospital Dashboard</h2>
+
+  <!-- Hospital Info -->
+  {% if hospital %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h4 class="card-title text-primary">{{ hospital.name }}</h4>
+      <p class="mb-1"><b>📍 Address:</b> {{ hospital.address }}</p>
+      <p class="mb-1"><b>📞 Contact:</b> {{ hospital.contact }}</p>
+      <p class="mb-0"><b>🛠 Services:</b> {{ hospital.services }}</p>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-warning text-center">
+    ❌ No hospital found for this account.
+  </div>
+  {% endif %}
+
+  <div class="row">
+    <!-- Emergency Requests -->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-danger text-white">
+          🚨 Emergency Requests
+        </div>
+        <div class="card-body">
+          {% if emergencies %}
+            <ul class="list-group">
+              {% for emergency in emergencies %}
+              <li class="list-group-item">
+                <b>{{ emergency.type }}</b> - {{ emergency.description }}  
+                <br><small class="text-muted">📍 {{ emergency.location }} | Status: {{ emergency.status }}</small>
+              </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">No emergencies yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Blood Donors -->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-primary text-white">
+          🩸 Blood Donors Nearby
+        </div>
+        <div class="card-body">
+          {% if donors %}
+            <ul class="list-group">
+              {% for donor in donors %}
+              <li class="list-group-item">
+                <b>{{ donor.name }}</b> ({{ donor.blood_group }})  
+                <br><small class="text-muted">📍 {{ donor.location }} | 📞 {{ donor.contact }}</small>
+              </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">No donors available.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

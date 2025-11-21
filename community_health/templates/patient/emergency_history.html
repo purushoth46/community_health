@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📜 My Emergency Reports</h2>
+  <p>Welcome, {{ request.user.username }}. Below are your submitted reports.</p>
+
+  {% if reports %}
+    <div class="list-group">
+      {% for report in reports %}
+        <div class="list-group-item">
+          <h5>{{ report.patient_name }} needs <span class="text-danger">{{ report.blood_group }}</span></h5>
+          <p>{{ report.description }}</p>
+          <p><strong>Location:</strong> {{ report.location }}</p>
+          <p><small>Reported at: {{ report.created_at|date:"d M Y H:i" }}</small></p>
+
+          {% if report.status == "Pending" %}
+            <span class="badge bg-warning">⏳ Pending</span>
+          {% elif report.status == "In Progress" %}
+            <span class="badge bg-info">🚑 Donor Accepted</span>
+          {% elif report.status == "Resolved" %}
+            <span class="badge bg-success">✅ Resolved</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      You have not reported any emergencies yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

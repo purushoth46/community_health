@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>🛠 Admin Dashboard</h2>
+
+  <!-- Stats -->
+  <div class="row my-4">
+    <div class="col">
+      <div class="card bg-light p-3">
+        <h5>Total Emergencies: {{ stats.total_emergencies }}</h5>
+        <p>Pending: {{ stats.pending_emergencies }} | In Progress: {{ stats.in_progress }} | Resolved: {{ stats.resolved }}</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card bg-light p-3">
+        <h5>Total Donors: {{ stats.total_donors }}</h5>
+        <p>Available: {{ stats.available_donors }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency Reports -->
+<h4>🚨 Emergency Reports</h4>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Patient</th>
+      <th>Blood Group</th>
+      <th>Location</th>
+      <th>Status</th>
+      <th>Reported</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for report in emergencies %}
+    <tr>
+      <td>{{ report.patient_name }}</td>
+      <td>{{ report.blood_group }}</td>
+      <td>{{ report.location }}</td>
+      <td>{{ report.status }}</td>
+      <td>{{ report.created_at|date:"d M Y H:i" }}</td>
+      <td>
+        <form action="{% url 'update_emergency_status' report.id %}" method="post">
+          {% csrf_token %}
+          <select name="status" class="form-select form-select-sm d-inline" style="width: auto;">
+            <option value="Pending" {% if report.status == "Pending" %}selected{% endif %}>Pending</option>
+            <option value="In Progress" {% if report.status == "In Progress" %}selected{% endif %}>In Progress</option>
+            <option value="Resolved" {% if report.status == "Resolved" %}selected{% endif %}>Resolved</option>
+          </select>
+          <button type="submit" class="btn btn-sm btn-primary">Update</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No reports yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+  <!-- Donors -->
+ <h4>🩸 Donor Directory</h4>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Blood Group</th>
+      <th>Location</th>
+      <th>Contact</th>
+      <th>Availability</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for donor in donors %}
+    <tr>
+      <td>{{ donor.name }}</td>
+      <td>{{ donor.blood_group }}</td>
+      <td>{{ donor.location }}</td>
+      <td>{{ donor.contact }}</td>
+      <td>
+        {% if donor.availability %}
+          <span class="badge bg-success">Available</span>
+        {% else %}
+          <span class="badge bg-secondary">Not Available</span>
+        {% endif %}
+      </td>
+      <td>
+            <a href="{% url 'toggle_donor_availability' donor.id %}" 
+            class="btn btn-sm btn-warning">
+            {% if donor.availability %}
+                Mark Not Available
+            {% else %}
+                Mark Available
+            {% endif %}
+            </a>
+   
+
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No donors registered yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Find Blood Donors</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Custom Styling -->
+  <style>
+    body {
+      background: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .search-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+    .table {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table thead {
+      background: #007bff;
+      color: white;
+    }
+    .btn-primary {
+      border-radius: 8px;
+      font-weight: 600;
+      padding: 10px 20px;
+    }
+    .navbar {
+      background: linear-gradient(90deg, #007bff, #0056b3);
+    }
+    .navbar-brand, .nav-link {
+      color: white !important;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#">Health Assist</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+              data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Section -->
+  <div class="container py-5">
+    <div class="search-card">
+      <h2 class="mb-4 text-center">🔎 Find Blood Donors</h2>
+
+      <!-- Search Form -->
+      <form id="searchForm" class="row g-3">
+        <div class="col-md-4">
+          <label for="blood_group" class="form-label">Blood Group</label>
+          <select class="form-select" id="blood_group" required>
+            <option value="">-- Select --</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="location" class="form-label">Location</label>
+          <input type="text" class="form-control" id="location" placeholder="Enter city">
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">Search Donors</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results -->
+    <div class="mt-5">
+      <h4 class="mb-3">Results</h4>
+      <div class="table-responsive">
+        <table class="table table-hover text-center">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Blood Group</th>
+              <th>Location</th>
+              <th>Contact</th>
+              <th>Availability</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Fetch API Script -->
+  <script>
+    document.getElementById("searchForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const bloodGroup = document.getElementById("blood_group").value;
+      const location = document.getElementById("location").value;
+
+      let url = `/api/donors/?blood_group=${bloodGroup}`;
+      if (location) url += `&location=${location}`;
+
+      const response = await fetch(url);
+      const donors = await response.json();
+
+      let tableBody = document.querySelector("#resultsTable");
+      tableBody.innerHTML = "";
+
+      if (donors.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="5" class="text-muted">❌ No donors found</td></tr>`;
+      } else {
+        donors.forEach(donor => {
+          tableBody.innerHTML += `
+            <tr>
+              <td>${donor.name}</td>
+              <td><span class="badge bg-danger">${donor.blood_group}</span></td>
+              <td>${donor.location}</td>
+              <td><a href="tel:${donor.contact}" class="btn btn-outline-primary btn-sm">📞 Call</a></td>
+              <td>${donor.availability ? "<span class='text-success'>✅ Available</span>" : "<span class='text-danger'>❌ Not Available</span>"}</td>
+            </tr>
+          `;
+        });
+      }
+    });
+  </script>
+</body>
+</html>

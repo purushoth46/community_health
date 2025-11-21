@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>🚑 Patient Dashboard</h2>
+  <p>Welcome, {{ request.user.username }}</p>
+
+  <a href="{% url 'emergency_report' %}" class="btn btn-danger mb-3">➕ Create Emergency Request</a>
+
+  {% if my_reports %}
+    <div class="list-group">
+      {% for report in my_reports %}
+        <div class="list-group-item">
+          <h5>{{ report.patient_name }} - <span class="text-danger">{{ report.blood_group }}</span></h5>
+          <p>{{ report.description }}</p>
+          <p><strong>Location:</strong> {{ report.location }}</p>
+          <p><small>Reported: {{ report.created_at|date:"d M Y H:i" }}</small></p>
+
+          <span class="badge 
+              {% if report.status == 'Pending' %} bg-warning
+              {% elif report.status == 'In Progress' %} bg-info
+              {% else %} bg-success {% endif %}">
+              {{ report.status }}
+          </span>
+
+          {% if report.accepted_by %}
+            <p><small>Accepted by: {{ report.accepted_by.username }}</small></p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">You have not created any emergency requests yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
